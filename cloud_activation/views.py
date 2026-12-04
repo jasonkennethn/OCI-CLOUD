@@ -14,18 +14,19 @@ from .models import JobRun, AllocationStatus
 
 
 def _get_schedule_info():
-    """Calculate next 30-minute run times and time remaining."""
+    """Calculate next 10-minute run times and time remaining."""
     ist = pytz.timezone('Asia/Kolkata')
     now = datetime.now(ist)
     base = now.replace(second=0, microsecond=0)
-    if base.minute < 30:
-        next_slot = base.replace(minute=30)
-    else:
+    next_min = ((base.minute // 10) + 1) * 10
+    if next_min >= 60:
         next_slot = base.replace(minute=0) + timedelta(hours=1)
+    else:
+        next_slot = base.replace(minute=next_min)
 
     upcoming = []
     for i in range(4):
-        run_time = next_slot + timedelta(minutes=30 * i)
+        run_time = next_slot + timedelta(minutes=10 * i)
         upcoming.append({
             'time': run_time,
             'label': run_time.strftime('%I:%M %p').lstrip('0'),
