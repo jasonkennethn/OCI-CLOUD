@@ -14,29 +14,24 @@ from .models import JobRun, AllocationStatus
 
 
 def _get_schedule_info():
-    """Calculate next run times and time remaining."""
+    """Calculate next 30-minute run times and time remaining."""
     ist = pytz.timezone('Asia/Kolkata')
     now = datetime.now(ist)
-    schedule_hours = [6, 9, 19, 23]
-    hour_labels = {6: '6:00 AM', 9: '9:00 AM', 19: '7:00 PM', 23: '11:00 PM'}
+    base = now.replace(second=0, microsecond=0)
+    if base.minute < 30:
+        next_slot = base.replace(minute=30)
+    else:
+        next_slot = base.replace(minute=0) + timedelta(hours=1)
 
     upcoming = []
-    for day_offset in range(7):
-        for hour in schedule_hours:
-            run_time = now.replace(hour=hour, minute=0, second=0, microsecond=0)
-            if day_offset > 0:
-                run_time = run_time + timedelta(days=day_offset)
-            if run_time > now:
-                upcoming.append({
-                    'time': run_time,
-                    'label': hour_labels[hour],
-                    'date': run_time.strftime('%d %b %Y'),
-                    'iso': run_time.isoformat(),
-                })
-            if len(upcoming) >= 4:
-                break
-        if len(upcoming) >= 4:
-            break
+    for i in range(4):
+        run_time = next_slot + timedelta(minutes=30 * i)
+        upcoming.append({
+            'time': run_time,
+            'label': run_time.strftime('%I:%M %p').lstrip('0'),
+            'date': run_time.strftime('%d %b %Y'),
+            'iso': run_time.isoformat(),
+        })
 
     next_run = upcoming[0] if upcoming else None
     time_remaining = None

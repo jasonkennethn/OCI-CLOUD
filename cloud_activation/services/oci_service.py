@@ -16,7 +16,6 @@ logger = logging.getLogger('cloud_activation')
 # ── Job polling config ──
 POLL_INTERVAL_SECONDS = 15
 MAX_POLL_ATTEMPTS = 120  # 30 minutes max wait
-WAIT_AFTER_PLAN_SECONDS = 120  # Wait 2 minutes between Plan and Apply as required
 
 
 def _get_oci_config():

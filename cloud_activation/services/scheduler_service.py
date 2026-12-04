@@ -1,11 +1,11 @@
 """
 Scheduler Service – APScheduler-based cron for OCI stack automation.
 
-Schedule: 6:00 AM, 9:00 AM, 7:00 PM, 11:00 PM IST daily.
+Schedule: Every 30 minutes (:00 and :30) IST.
 Workflow:
   1. Create Plan job on OCI stack
-  2. If Plan succeeds → Wait 2 minutes
-  3. Create Apply job with the plan
+  2. If Plan succeeds → Wait 5 minutes (300s)
+  3. Create Apply job selecting that plan
   4. If Apply succeeds → Send email via Brevo → Stop scheduler
   5. If Apply fails (e.g. out of capacity) → Wait for next scheduled run
 """
@@ -28,15 +28,15 @@ logger = logging.getLogger('cloud_activation')
 scheduler = BackgroundScheduler(timezone='Asia/Kolkata')
 _scheduler_started = False
 
-WAIT_AFTER_PLAN_SECONDS = 120  # Wait 2 minutes between Plan and Apply
+WAIT_AFTER_PLAN_SECONDS = 300  # Wait 5 minutes between Plan and Apply
 
 
 def run_activation_job():
     """
     Execute the full activation workflow:
     1. Plan stack
-    2. Wait 2 minutes
-    3. Apply stack
+    2. Wait 5 minutes
+    3. Apply stack using that plan
     4. Send email (on success)
     5. Stop scheduler (on success)
     """
@@ -90,9 +90,9 @@ def run_activation_job():
         logger.info(f"✅ Plan SUCCEEDED (Job: {job_run.plan_job_ocid})")
 
         # ─────────────────────────────────────────────────────────────
-        # Step 2: WAIT 2 MINUTES
+        # Step 2: WAIT 5 MINUTES
         # ─────────────────────────────────────────────────────────────
-        logger.info(f"⏳ Waiting {WAIT_AFTER_PLAN_SECONDS} seconds (2 minutes) before applying plan...")
+        logger.info(f"⏳ Waiting {WAIT_AFTER_PLAN_SECONDS} seconds (5 minutes) before applying plan...")
         time.sleep(WAIT_AFTER_PLAN_SECONDS)
 
         # ─────────────────────────────────────────────────────────────
@@ -168,10 +168,9 @@ def start_scheduler():
         logger.info("Cloud already allocated. Scheduler will not start.")
         return
 
-    # Schedule: 6:00, 9:00, 19:00, 23:00 IST
+    # Schedule: Every 30 minutes (:00 and :30) IST
     trigger = CronTrigger(
-        hour='6,9,19,23',
-        minute='0',
+        minute='0,30',
         timezone='Asia/Kolkata',
     )
 
@@ -189,7 +188,7 @@ def start_scheduler():
     status.scheduler_active = True
     status.save()
 
-    logger.info("✅ Scheduler started – runs at 6:00 AM, 9:00 AM, 7:00 PM, 11:00 PM IST")
+    logger.info("✅ Scheduler started – runs every 30 minutes (:00, :30) IST")
 
 
 def stop_scheduler():
@@ -211,24 +210,16 @@ def stop_scheduler():
 
 
 def get_next_run_times(count=4):
-    """Get the next scheduled run times in Asia/Kolkata timezone."""
+    """Get the next scheduled 30-minute run times in Asia/Kolkata timezone."""
+    from datetime import timedelta
     import pytz
 
     ist = pytz.timezone('Asia/Kolkata')
     now = datetime.now(ist)
-    schedule_hours = [6, 9, 19, 23]
-    upcoming = []
+    base = now.replace(second=0, microsecond=0)
+    if base.minute < 30:
+        next_slot = base.replace(minute=30)
+    else:
+        next_slot = base.replace(minute=0) + timedelta(hours=1)
 
-    for day_offset in range(7):
-        for hour in schedule_hours:
-            run_time = now.replace(hour=hour, minute=0, second=0, microsecond=0)
-            if day_offset > 0:
-                run_time = run_time + __import__('datetime').timedelta(days=day_offset)
-            if run_time > now:
-                upcoming.append(run_time)
-            if len(upcoming) >= count:
-                break
-        if len(upcoming) >= count:
-            break
-
-    return upcoming
+    return [next_slot + timedelta(minutes=30 * i) for i in range(count)]
