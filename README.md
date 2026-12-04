@@ -5,8 +5,8 @@ Attempts to provision a **VM.Standard.A1.Flex** instance at scheduled intervals 
 
 ## How It Works
 
-1. **Scheduler** runs **every 10 minutes** (`:00, :10, :20, :30, :40, :50` IST)
-2. Each run executes: **Plan** → **Wait 3 min** → **Apply (selected plan)** → **Email** → **Stop**
+1. **Scheduler** runs **every 15 minutes** (`:00, :15, :30, :45` IST)
+2. Each run executes: **Plan** → **Wait 2 min** → **Apply (selected plan)** → **Email** → **Stop**
 3. On successful apply, sends a notification via Brevo and stops all future attempts
 4. Dashboard at `/` shows live status, countdown timer, and job history
 

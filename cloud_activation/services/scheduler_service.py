@@ -1,10 +1,10 @@
 """
 Scheduler Service – APScheduler-based cron for OCI stack automation.
 
-Schedule: Every 10 minutes (:00, :10, :20, :30, :40, :50) IST.
+Schedule: Every 15 minutes (:00, :15, :30, :45) IST.
 Workflow:
   1. Create Plan job on OCI stack
-  2. If Plan succeeds → Wait 3 minutes (180s)
+  2. If Plan succeeds → Wait 2 minutes (120s)
   3. Create Apply job selecting that plan
   4. If Apply succeeds → Send email via Brevo → Stop scheduler
   5. If Apply fails (e.g. out of capacity) → Wait for next scheduled run
@@ -13,10 +13,11 @@ Workflow:
 import os
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
+from django.db import close_old_connections
 from django.utils import timezone
 from dotenv import load_dotenv
 
@@ -28,18 +29,19 @@ logger = logging.getLogger('cloud_activation')
 scheduler = BackgroundScheduler(timezone='Asia/Kolkata')
 _scheduler_started = False
 
-WAIT_AFTER_PLAN_SECONDS = 180  # Wait 3 minutes between Plan and Apply
+WAIT_AFTER_PLAN_SECONDS = 120  # Wait 2 minutes between Plan and Apply
 
 
 def run_activation_job():
     """
     Execute the full activation workflow:
     1. Plan stack
-    2. Wait 3 minutes
+    2. Wait 2 minutes
     3. Apply stack using that plan
     4. Send email (on success)
     5. Stop scheduler (on success)
     """
+    close_old_connections()
     from cloud_activation.models import JobRun, AllocationStatus
     from cloud_activation.services.oci_service import create_plan_job, create_apply_job
     from cloud_activation.services.email_service import send_success_email
@@ -90,10 +92,11 @@ def run_activation_job():
         logger.info(f"✅ Plan SUCCEEDED (Job: {job_run.plan_job_ocid})")
 
         # ─────────────────────────────────────────────────────────────
-        # Step 2: WAIT 3 MINUTES
+        # Step 2: WAIT 2 MINUTES
         # ─────────────────────────────────────────────────────────────
-        logger.info(f"⏳ Waiting {WAIT_AFTER_PLAN_SECONDS} seconds (3 minutes) before applying plan...")
+        logger.info(f"⏳ Waiting {WAIT_AFTER_PLAN_SECONDS} seconds (2 minutes) before applying plan...")
         time.sleep(WAIT_AFTER_PLAN_SECONDS)
+        close_old_connections()
 
         # ─────────────────────────────────────────────────────────────
         # Step 3: APPLY
@@ -168,9 +171,9 @@ def start_scheduler():
         logger.info("Cloud already allocated. Scheduler will not start.")
         return
 
-    # Schedule: Every 10 minutes (:00, :10, :20, :30, :40, :50) IST
+    # Schedule: Every 15 minutes (:00, :15, :30, :45) IST
     trigger = CronTrigger(
-        minute='*/10',
+        minute='*/15',
         timezone='Asia/Kolkata',
     )
 
@@ -188,7 +191,7 @@ def start_scheduler():
     status.scheduler_active = True
     status.save()
 
-    logger.info("✅ Scheduler started – runs every 10 minutes IST")
+    logger.info("✅ Scheduler started – runs every 15 minutes IST")
 
 
 def stop_scheduler():
@@ -210,17 +213,16 @@ def stop_scheduler():
 
 
 def get_next_run_times(count=4):
-    """Get the next scheduled 10-minute run times in Asia/Kolkata timezone."""
-    from datetime import timedelta
+    """Get the next scheduled 15-minute run times in Asia/Kolkata timezone."""
     import pytz
 
     ist = pytz.timezone('Asia/Kolkata')
     now = datetime.now(ist)
     base = now.replace(second=0, microsecond=0)
-    next_min = ((base.minute // 10) + 1) * 10
+    next_min = ((base.minute // 15) + 1) * 15
     if next_min >= 60:
         next_slot = base.replace(minute=0) + timedelta(hours=1)
     else:
         next_slot = base.replace(minute=next_min)
 
-    return [next_slot + timedelta(minutes=10 * i) for i in range(count)]
+    return [next_slot + timedelta(minutes=15 * i) for i in range(count)]
