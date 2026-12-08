@@ -15,11 +15,11 @@ from .services.log_service import get_recent_logs
 
 
 def _get_schedule_info():
-    """Calculate next 10-minute run times and time remaining."""
+    """Calculate next 15-minute run times and time remaining."""
     ist = pytz.timezone('Asia/Kolkata')
     now = datetime.now(ist)
     base = now.replace(second=0, microsecond=0)
-    next_min = ((base.minute // 10) + 1) * 10
+    next_min = ((base.minute // 15) + 1) * 15
     if next_min >= 60:
         next_slot = base.replace(minute=0) + timedelta(hours=1)
     else:
@@ -27,7 +27,7 @@ def _get_schedule_info():
 
     upcoming = []
     for i in range(4):
-        run_time = next_slot + timedelta(minutes=10 * i)
+        run_time = next_slot + timedelta(minutes=15 * i)
         upcoming.append({
             'time': run_time,
             'label': run_time.strftime('%I:%M %p').lstrip('0'),

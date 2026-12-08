@@ -48,7 +48,7 @@ def send_success_email() -> bool:
             <p style="text-align: center; font-size: 14px; color: #a0a0cc; margin: 0 0 32px;">Your OCI A1 Flex instance is now provisioned and running.</p>
             <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 20px; margin-bottom: 24px;">
                 <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                    <tr><td style="padding: 6px 0; color: #8888bb;">Stack</td><td style="padding: 6px 0; text-align: right; color: #ffffff;">celarox-a1-personal-cloud</td></tr>
+                    <tr><td style="padding: 6px 0; color: #8888bb;">Stack</td><td style="padding: 6px 0; text-align: right; color: #ffffff;">celarox</td></tr>
                     <tr><td style="padding: 6px 0; color: #8888bb;">Shape</td><td style="padding: 6px 0; text-align: right; color: #ffffff;">VM.Standard.A1.Flex</td></tr>
                     <tr><td style="padding: 6px 0; color: #8888bb;">OCPUs / RAM</td><td style="padding: 6px 0; text-align: right; color: #ffffff;">2 / 12 GB</td></tr>
                     <tr><td style="padding: 6px 0; color: #8888bb;">Region</td><td style="padding: 6px 0; text-align: right; color: #ffffff;">ap-mumbai-1</td></tr>

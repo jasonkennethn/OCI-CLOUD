@@ -1,7 +1,7 @@
 """
 Scheduler Service – APScheduler-based cron for OCI stack automation.
 
-Schedule: Every 10 minutes (:00, :10, :20, :30, :40, :50) IST.
+Schedule: Every 15 minutes (:00, :15, :30, :45) IST.
 Workflow:
   1. Create direct AUTO_APPROVED Apply job on OCI stack (no plan step)
   2. If Apply succeeds → Send email via Brevo → Stop scheduler
@@ -127,9 +127,9 @@ def start_scheduler():
         logger.info("Cloud already allocated. Scheduler will not start.")
         return
 
-    # Schedule: Every 10 minutes (:00, :10, :20, :30, :40, :50) IST
+    # Schedule: Every 15 minutes (:00, :15, :30, :45) IST
     trigger = CronTrigger(
-        minute='*/10',
+        minute='*/15',
         timezone='Asia/Kolkata',
     )
 
@@ -147,7 +147,7 @@ def start_scheduler():
     status.scheduler_active = True
     status.save()
 
-    logger.info("✅ Scheduler started – direct apply runs every 10 minutes IST")
+    logger.info("✅ Scheduler started – direct apply runs every 15 minutes IST")
 
 
 def stop_scheduler():
@@ -169,16 +169,16 @@ def stop_scheduler():
 
 
 def get_next_run_times(count=4):
-    """Get the next scheduled 10-minute run times in Asia/Kolkata timezone."""
+    """Get the next scheduled 15-minute run times in Asia/Kolkata timezone."""
     import pytz
 
     ist = pytz.timezone('Asia/Kolkata')
     now = datetime.now(ist)
     base = now.replace(second=0, microsecond=0)
-    next_min = ((base.minute // 10) + 1) * 10
+    next_min = ((base.minute // 15) + 1) * 15
     if next_min >= 60:
         next_slot = base.replace(minute=0) + timedelta(hours=1)
     else:
         next_slot = base.replace(minute=next_min)
 
-    return [next_slot + timedelta(minutes=10 * i) for i in range(count)]
+    return [next_slot + timedelta(minutes=15 * i) for i in range(count)]
