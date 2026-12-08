@@ -161,36 +161,59 @@
         <div class="card__header">
             <span class="card__title">Recent Jobs</span>
         </div>
-        <table class="jobs-table">
-            <thead>
-                <tr>
-                    <th>Run</th>
-                    <th>Status</th>
-                    <th>Time</th>
-                    <th>Email</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for job in recent_jobs %}
-                <tr>
-                    <td>#{{ job.id }}</td>
-                    <td>
-                        {% if job.status == 'APPLY_SUCCEEDED' or job.status == 'EMAIL_SENT' %}
-                            <span class="badge badge--success"><span class="badge__dot"></span>{{ job.status }}</span>
-                        {% elif 'FAILED' in job.status or job.status == 'ERROR' %}
-                            <span class="badge badge--failed"><span class="badge__dot"></span>{{ job.status }}</span>
-                        {% else %}
-                            <span class="badge badge--pending"><span class="badge__dot"></span>{{ job.status }}</span>
-                        {% endif %}
-                    </td>
-                    <td>{{ job.started_at|date:"d M, h:i A" }}</td>
-                    <td>{% if job.email_sent %}✓{% else %}—{% endif %}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-scroll">
+            <table class="jobs-table">
+                <thead>
+                    <tr>
+                        <th>Run</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in recent_jobs %}
+                    <tr>
+                        <td>#{{ job.id }}</td>
+                        <td>
+                            {% if job.status == 'APPLY_SUCCEEDED' or job.status == 'EMAIL_SENT' %}
+                                <span class="badge badge--success"><span class="badge__dot"></span>{{ job.status }}</span>
+                            {% elif 'FAILED' in job.status or job.status == 'ERROR' %}
+                                <span class="badge badge--failed"><span class="badge__dot"></span>{{ job.status }}</span>
+                            {% else %}
+                                <span class="badge badge--pending"><span class="badge__dot"></span>{{ job.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ job.started_at|date:"d M, h:i A" }}</td>
+                        <td>{% if job.email_sent %}✓{% else %}—{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
     {% endif %}
+
+    <!-- ── Live Logs ── -->
+    <div class="card">
+        <div class="card__header">
+            <span class="card__title">Live Logs</span>
+            <span class="log-count" id="log-count">{{ logs|length }} entries</span>
+        </div>
+        <div class="log-viewer" id="live-logs">
+            {% if logs %}
+                {% for entry in logs %}
+                <div class="log-line log-line--{{ entry.level }}">
+                    <span class="log-line__time">{{ entry.time }}</span>
+                    <span class="log-line__level">{{ entry.level }}</span>
+                    <span class="log-line__msg">{{ entry.message }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="log-empty">Waiting for scheduler activity...</div>
+            {% endif %}
+        </div>
+    </div>
 
     <!-- ── Footer ── -->
     <footer class="footer">

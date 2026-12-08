@@ -355,6 +355,79 @@ body {
     color: var(--text-primary);
     font-weight: 500;
 }
+.table-scroll {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+/* ── Scrollable Live Logs ── */
+.log-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+}
+.log-viewer {
+    max-height: 280px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+}
+.log-line {
+    display: flex;
+    gap: 10px;
+    padding: 2px 0;
+    word-break: break-word;
+}
+.log-line__time {
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+.log-line__level {
+    font-weight: 600;
+    min-width: 58px;
+    flex-shrink: 0;
+}
+.log-line--INFO .log-line__level {
+    color: var(--accent-blue);
+}
+.log-line--WARNING .log-line__level {
+    color: var(--accent-amber);
+}
+.log-line--ERROR .log-line__level {
+    color: var(--accent-red);
+}
+.log-line__msg {
+    color: var(--text-secondary);
+}
+.log-empty {
+    color: var(--text-muted);
+    text-align: center;
+    padding: 20px 0;
+}
+
+/* ── Custom Minimal Scrollbar ── */
+.table-scroll::-webkit-scrollbar,
+.log-viewer::-webkit-scrollbar {
+    width: 6px;
+}
+.table-scroll::-webkit-scrollbar-track,
+.log-viewer::-webkit-scrollbar-track {
+    background: transparent;
+}
+.table-scroll::-webkit-scrollbar-thumb,
+.log-viewer::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 100px;
+}
+.table-scroll::-webkit-scrollbar-thumb:hover,
+.log-viewer::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
 
 /* ── Footer ── */
 .footer {
