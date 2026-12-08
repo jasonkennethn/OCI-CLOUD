@@ -90,62 +90,10 @@
                 if (data.schedule && data.schedule.next_run) {
                     timerTarget = new Date(data.schedule.next_run);
                 }
-
-                // Update scrollable live logs
-                renderLogs(data.logs);
             })
             .catch(() => {});
     }
 
-    function renderLogs(logs) {
-        const container = document.getElementById('live-logs');
-        const countEl = document.getElementById('log-count');
-        if (!container || !Array.isArray(logs)) return;
-
-        if (countEl) {
-            countEl.textContent = logs.length + (logs.length === 1 ? ' entry' : ' entries');
-        }
-
-        const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
-        container.innerHTML = '';
-
-        if (logs.length === 0) {
-            const empty = document.createElement('div');
-            empty.className = 'log-empty';
-            empty.textContent = 'Waiting for scheduler activity...';
-            container.appendChild(empty);
-            return;
-        }
-
-        const fragment = document.createDocumentFragment();
-        logs.forEach(entry => {
-            const row = document.createElement('div');
-            row.className = 'log-line log-line--' + (entry.level || 'INFO');
-
-            const timeSpan = document.createElement('span');
-            timeSpan.className = 'log-line__time';
-            timeSpan.textContent = entry.time || '';
-
-            const levelSpan = document.createElement('span');
-            levelSpan.className = 'log-line__level';
-            levelSpan.textContent = entry.level || 'INFO';
-
-            const msgSpan = document.createElement('span');
-            msgSpan.className = 'log-line__msg';
-            msgSpan.textContent = entry.message || '';
-
-            row.appendChild(timeSpan);
-            row.appendChild(levelSpan);
-            row.appendChild(msgSpan);
-            fragment.appendChild(row);
-        });
-
-        container.appendChild(fragment);
-        if (nearBottom) {
-            container.scrollTop = container.scrollHeight;
-        }
-    }
-
-    // Poll every 10 seconds for live log & status updates
-    setInterval(fetchStatus, 10000);
+    // Poll every 30 seconds
+    setInterval(fetchStatus, 30000);
 })();

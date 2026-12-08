@@ -194,27 +194,6 @@
     </div>
     {% endif %}
 
-    <!-- ── Live Logs ── -->
-    <div class="card">
-        <div class="card__header">
-            <span class="card__title">Live Logs</span>
-            <span class="log-count" id="log-count">{{ logs|length }} entries</span>
-        </div>
-        <div class="log-viewer" id="live-logs">
-            {% if logs %}
-                {% for entry in logs %}
-                <div class="log-line log-line--{{ entry.level }}">
-                    <span class="log-line__time">{{ entry.time }}</span>
-                    <span class="log-line__level">{{ entry.level }}</span>
-                    <span class="log-line__msg">{{ entry.message }}</span>
-                </div>
-                {% endfor %}
-            {% else %}
-                <div class="log-empty">Waiting for scheduler activity...</div>
-            {% endif %}
-        </div>
-    </div>
-
     <!-- ── Footer ── -->
     <footer class="footer">
         <p class="footer__text">Celarox Cloud · req-oci-cloud.onrender.com</p>

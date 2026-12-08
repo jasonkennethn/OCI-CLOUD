@@ -11,7 +11,6 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from .models import JobRun, AllocationStatus
-from .services.log_service import get_recent_logs
 
 
 def _get_schedule_info():
@@ -58,7 +57,7 @@ def _get_schedule_info():
 def dashboard(request):
     """Main dashboard page."""
     status = AllocationStatus.load()
-    recent_jobs = JobRun.objects.all()[:10]
+    recent_jobs = JobRun.objects.all()[:50]
     schedule = _get_schedule_info()
 
     context = {
@@ -66,7 +65,6 @@ def dashboard(request):
         'recent_jobs': recent_jobs,
         'schedule': schedule,
         'next_run_iso': schedule['next_run']['iso'] if schedule['next_run'] else None,
-        'logs': get_recent_logs(),
     }
     return render(request, 'dashboard.html', context)
 
@@ -108,5 +106,4 @@ def api_status(request):
             ],
         },
         'recent_jobs': jobs_data,
-        'logs': get_recent_logs(),
     })

@@ -119,9 +119,6 @@ LOGGING = {
             'class': 'logging.StreamHandler',
             'formatter': 'verbose',
         },
-        'memory': {
-            'class': 'cloud_activation.services.log_service.MemoryLogHandler',
-        },
     },
     'root': {
         'handlers': ['console'],
@@ -129,13 +126,8 @@ LOGGING = {
     },
     'loggers': {
         'cloud_activation': {
-            'handlers': ['console', 'memory'],
+            'handlers': ['console'],
             'level': 'DEBUG',
-            'propagate': False,
-        },
-        'apscheduler': {
-            'handlers': ['console', 'memory'],
-            'level': 'INFO',
             'propagate': False,
         },
     },
