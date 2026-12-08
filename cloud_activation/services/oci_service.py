@@ -1,5 +1,5 @@
 """
-OCI Service – Handles Resource Manager plan & apply operations.
+OCI Service – Handles Resource Manager direct APPLY operations.
 """
 
 import os
@@ -35,9 +35,12 @@ def _get_oci_config():
 
 
 def _get_resource_manager_client():
-    """Create an OCI Resource Manager client."""
+    """Create an OCI Resource Manager client with explicit retry control."""
     config = _get_oci_config()
-    return oci.resource_manager.ResourceManagerClient(config)
+    return oci.resource_manager.ResourceManagerClient(
+        config,
+        retry_strategy=oci.retry.NoneRetryStrategy(),
+    )
 
 
 def _is_retryable_error(exc: Exception) -> bool:
@@ -77,45 +80,14 @@ def _wait_for_job(client, job_id):
     raise TimeoutError(f"Job {job_id} did not complete within timeout")
 
 
-def create_plan_job(stack_ocid: str) -> dict:
+def create_apply_job(stack_ocid: str) -> dict:
     """
-    Create a PLAN job on the given stack.
-    Returns dict with 'job_id', 'status', 'display_name'.
-    """
-    client = _get_resource_manager_client()
-
-    plan_details = oci.resource_manager.models.CreateJobDetails(
-        stack_id=stack_ocid,
-        operation='PLAN',
-        display_name='plan-job-auto',
-    )
-
-    logger.info(f"Creating PLAN job for stack {stack_ocid}...")
-    response = client.create_job(plan_details)
-    job = response.data
-
-    logger.info(f"Plan job created: {job.id} – waiting for completion...")
-    final_job = _wait_for_job(client, job.id)
-
-    result = {
-        'job_id': final_job.id,
-        'status': final_job.lifecycle_state,
-        'display_name': final_job.display_name,
-    }
-    logger.info(f"Plan job result: {result}")
-    return result
-
-
-def create_apply_job(stack_ocid: str, plan_job_id: str) -> dict:
-    """
-    Create an APPLY job using the given plan job.
-    Uses CreateApplyJobOperationDetails with execution_plan_strategy='FROM_PLAN_JOB_ID'.
+    Create a direct AUTO_APPROVED APPLY job on the given stack without planning first.
     Retries transient OCI/network errors (e.g. 409 lock, 429, 5xx).
     Returns dict with 'job_id', 'status', 'display_name'.
     """
     apply_operation = oci.resource_manager.models.CreateApplyJobOperationDetails(
-        execution_plan_strategy='FROM_PLAN_JOB_ID',
-        execution_plan_job_id=plan_job_id,
+        execution_plan_strategy='AUTO_APPROVED',
     )
 
     apply_details = oci.resource_manager.models.CreateJobDetails(
@@ -130,14 +102,15 @@ def create_apply_job(stack_ocid: str, plan_job_id: str) -> dict:
     for attempt in range(1, MAX_API_RETRIES + 1):
         try:
             client = _get_resource_manager_client()
-            logger.info(f"Creating APPLY job for stack {stack_ocid} using plan {plan_job_id} (attempt {attempt}/{MAX_API_RETRIES})...")
+            logger.info(f"Creating direct AUTO_APPROVED APPLY job for stack {stack_ocid} (attempt {attempt}/{MAX_API_RETRIES})...")
             response = client.create_job(apply_details)
             job = response.data
             break
         except Exception as e:
             if _is_retryable_error(e) and attempt < MAX_API_RETRIES:
-                logger.warning(f"Transient error creating APPLY job: {e}. Retrying in {RETRY_BACKOFF_SECONDS}s...")
-                time.sleep(RETRY_BACKOFF_SECONDS)
+                delay = RETRY_BACKOFF_SECONDS * attempt
+                logger.warning(f"Transient error creating APPLY job: {e}. Retrying in {delay}s...")
+                time.sleep(delay)
             else:
                 raise
 
